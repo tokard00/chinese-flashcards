@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Китайские карточки - 10 уроков</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+            background: linear-gradient(135deg, #ff6b6b 0%, #c0392b 100%); 
+            padding: 20px; 
+            min-height: 100vh;
+        }
+        .container { 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            background: white; 
+            padding: 30px; 
+            border-radius: 20px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        h1 { text-align: center; color: #c0392b; margin-bottom: 30px; }
+        
+        .nav { display: flex; justify-content: center; gap: 15px; margin-bottom: 30px; flex-wrap: wrap; }
+        .nav-btn { 
+            padding: 15px 25px; 
+            background: #c0392b; 
+            color: white; 
+            border: none; 
+            border-radius: 25px; 
+            cursor: pointer; 
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+        .nav-btn.active, .nav-btn:hover { background: #e74c3c; }
+        
+        .lesson-btns { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+        .lesson-btn { 
+            padding: 12px 20px; 
+            background: #e74c3c; 
+            color: white; 
+            border: none; 
+            border-radius: 20px; 
+            cursor: pointer; 
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+        .lesson-btn:hover, .lesson-btn.active-lesson { background: #ff8c8c; }
+        
+        .cards-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+        
+        .card { 
+            height: 150px; 
+            perspective: 1000px; 
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .card-inner { 
+            position: relative; 
+            width: 100%; 
+            height: 100%; 
+            transition: transform 0.6s; 
+            transform-style: preserve-3d;
+        }
+        .card.flipped .card-inner { transform: rotateY(180deg); }
+        .card-front, .card-back { 
+            position: absolute; 
+            width: 100%; 
+            height: 100%; 
+            backface-visibility: hidden; 
+            border-radius: 15px; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            align-items: center; 
+            padding: 20px; 
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .card-front { 
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); 
+            color: white;
+        }
+        .card-back { 
+            background: linear-gradient(135deg, #ff8c8c 0%, #e74c3c 100%); 
+            color: white; 
+            transform: rotateY(180deg);
+        }
+        .chinese { font-size: 2.5em; font-weight: bold; margin-bottom: 10px; }
+        .pinyin { font-size: 1.2em; opacity: 0.9; }
+        .translation { font-size: 1.8em; font-weight: bold; }
+        
+        .lists-container { display: none; }
+        .lesson-list { background: #f8f9fa; padding: 20px; border-radius: 15px; margin-bottom: 20px; }
+        .lesson-list h3 { color: #c0392b; margin-bottom: 15px; border-bottom: 2px solid #e74c3c; padding-bottom: 10px; }
+        .word-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px; }
+        .word-item { background: white; padding: 15px; border-radius: 10px; border-left: 3px solid #e74c3c; }
+        .word-chinese { font-size: 1.4em; font-weight: bold; color: #c0392b; }
+        .word-pinyin { color: #7f8c8d; margin-bottom: 5px; }
+        .word-translation { color: #2c3e50; font-weight: bold; }
+        
+        .footer { 
+            text-align: center; 
+            margin-top: 30px; 
+            padding-top: 20px; 
+            border-top: 1px solid #eee;
+            color: #7f8c8d;
+        }
+        
+        @media (max-width: 768px) {
+            .cards-container { grid-template-columns: 1fr; }
+            .nav { flex-direction: column; align-items: center; }
+            .nav-btn { width: 200px; }
+            .word-list { grid-template-columns: 1fr; }
+            .chinese { font-size: 2em; }
+            .translation { font-size: 1.5em; }
+            .container { padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📚 Китайские карточки - 10 уроков</h1>
+        
+        <div class="nav">
+            <button class="nav-btn active" onclick="showSection('cards')">🎴 Карточки</button>
+            <button class="nav-btn" onclick="showSection('lists')">📋 Списки слов</button>
+        </div>
+        
+        <div id="cards-section">
+            <div class="lesson-btns">
+                <button class="lesson-btn active-lesson" onclick="showLesson('lesson1')">Урок 1</button>
+                <button class="lesson-btn" onclick="showLesson('lesson2')">Урок 2</button>
+                <button class="lesson-btn" onclick="showLesson('lesson3')">Урок 3</button>
+                <button class="lesson-btn" onclick="showLesson('lesson4')">Урок 4</button>
+                <button class="lesson-btn" onclick="showLesson('lesson5')">Урок 5</button>
+                <button class="lesson-btn" onclick="showLesson('lesson6')">Урок 6</button>
+                <button class="lesson-btn" onclick="showLesson('lesson7')">Урок 7</button>
+                <button class="lesson-btn" onclick="showLesson('lesson8')">Урок 8</button>
+                <button class="lesson-btn" onclick="showLesson('lesson9')">Урок 9</button>
+                <button class="lesson-btn" onclick="showLesson('lesson10')">Урок 10</button>
+                <button class="lesson-btn" onclick="shuffleCards()">🔄 Перемешать</button>
+            </div>
+            
+            <div class="cards-container" id="cards-container"></div>
+        </div>
+        
+        <div id="lists-section" class="lists-container">
+            <div id="lists-container"></div>
+        </div>
+        
+        <div class="footer">
+            <p>Китайские карточки для изучения слов © 2023</p>
+        </div>
+    </div>
+
+    <script>
+        const words = {
+            lesson1: [
+                {chinese: "您", pinyin: "nín", translation: "Вы"},
+                {chinese: "好", pinyin: "hǎo", translation: "Хорошо"},
+                {chinese: "贵姓", pinyin: "guìxìng", translation: "Фамилия"},
+                {chinese: "我", pinyin: "wǒ", translation: "Я"},
+                {chinese: "呢", pinyin: "ne", translation: "Переспрос"},
+                {chinese: "是", pinyin: "shì", translation: "Быть, являться"},
+                {chinese: "人", pinyin: "rén", translation: "Человек"},
+                {chinese: "吗", pinyin: "ma", translation: "Вопрос"},
+                {chinese: "不", pinyin: "bù", translation: "Нет"},
+                {chinese: "同学", pinyin: "tóngxué", translation: "Одноклассник"},
+                {chinese: "们", pinyin: "men", translation: "Мн. число"},
+                {chinese: "老师", pinyin: "lǎoshī", translation: "Учитель"},
+                {chinese: "叫", pinyin: "jiào", translation: "Называть"},
+                {chinese: "你", pinyin: "nǐ", translation: "Ты"},
+                {chinese: "什么", pinyin: "shénme", translation: "Что"},
+                {chinese: "名字", pinyin: "míngzì", translation: "Имя"},
+                {chinese: "哪国人", pinyin: "nǎ guó rén", translation: "Какой национальности"},
+                {chinese: "也", pinyin: "yě", translation: "Тоже"},
+                {chinese: "说", pinyin: "shuō", translation: "Говорить"},
+                {chinese: "俄语", pinyin: "éyǔ", translation: "Русский язык"},
+                {chinese: "还是", pinyin: "háishì", translation: "Или"},
+                {chinese: "英语", pinyin: "yīngyǔ", translation: "Английский язык"},
+                {chinese: "都", pinyin: "dōu", translation: "Все"},
+                {chinese: "只", pinyin: "zhǐ", translation: "Только"},
+                {chinese: "汉语", pinyin: "hànyǔ", translation: "Китайский язык"},
+                {chinese: "俄罗斯", pinyin: "éluósī", translation: "Россия"},
+                {chinese: "他", pinyin: "tā", translation: "Он"},
+                {chinese: "她", pinyin: "tā", translation: "Она"},
+                {chinese: "中国", pinyin: "zhōngguó", translation: "Китай"}
+            ],
+            lesson2: [
+                {chinese: "认识", pinyin: "rènshi", translation: "Знакомиться"},
+                {chinese: "很", pinyin: "hěn", translation: "Очень"},
+                {chinese: "高兴", pinyin: "gāoxìng", translation: "Радостный"},
+                {chinese: "在", pinyin: "zài", translation: "В, на"},
+                {chinese: "进出口", pinyin: "jìnchūkǒu", translation: "Импорт и экспорт"},
+                {chinese: "公司", pinyin: "gōngsī", translation: "Компания"},
+                {chinese: "工作", pinyin: "gōngzuò", translation: "Работать"},
+                {chinese: "大学", pinyin: "dàxué", translation: "Вуз"},
+                {chinese: "系", pinyin: "xì", translation: "Факультет"},
+                {chinese: "学习", pinyin: "xuéxí", translation: "Учиться"},
+                {chinese: "可以", pinyin: "kěyǐ", translation: "Мочь"},
+                {chinese: "给", pinyin: "gěi", translation: "Для, кому"},
+                {chinese: "打电话", pinyin: "dǎ diànhuà", translation: "Звонить"},
+                {chinese: "的", pinyin: "de", translation: "Притяж. Падеж"},
+                {chinese: "号码", pinyin: "hàomǎ", translation: "Номер"},
+                {chinese: "零", pinyin: "líng", translation: "Ноль"},
+                {chinese: "发", pinyin: "fā", translation: "Отправлять"},
+                {chinese: "电子邮件", pinyin: "diànzǐ yóujiàn", translation: "Электронная почта"},
+                {chinese: "这", pinyin: "zhè", translation: "Это"},
+                {chinese: "女", pinyin: "nǚ", translation: "Женщина"},
+                {chinese: "朋友", pinyin: "péngyǒu", translation: "Друг"},
+                {chinese: "请", pinyin: "qǐng", translation: "Пожалуйста"},
+                {chinese: "喝", pinyin: "hē", translation: "Пить"},
+                {chinese: "茶", pinyin: "chá", translation: "Чай"},
+                {chinese: "学院", pinyin: "xuéyuàn", translation: "Институт"},
+                {chinese: "怎么样", pinyin: "zěnmeyàng", translation: "Как"},
+                {chinese: "大", pinyin: "dà", translation: "Большой"},
+                {chinese: "漂亮", pinyin: "piàoliang", translation: "Красивый"},
+                {chinese: "喜欢", pinyin: "xǐhuan", translation: "Нравиться"},
+                {chinese: "男", pinyin: "nán", translation: "Мужчина"},
+                {chinese: "小", pinyin: "xiǎo", translation: "Маленький"}
+            ],
+            lesson3: [
+                {chinese: "地方", pinyin: "dìfāng", translation: "Место"},
+                {chinese: "个", pinyin: "gè", translation: "Штука"},
+                {chinese: "这儿", pinyin: "zhèr", translation: "Здесь"},
+                {chinese: "家", pinyin: "jiā", translation: "Семья"},
+                {chinese: "有", pinyin: "yǒu", translation: "Иметь"},
+                {chinese: "几", pinyin: "jǐ", translation: "Счетное слово семья"},
+                {chinese: "口", pinyin: "kǒu", translation: "Папа"},
+                {chinese: "爸爸", pinyin: "bàba", translation: "Папа"},
+                {chinese: "妈妈", pinyin: "māma", translation: "Мама"},
+                {chinese: "和", pinyin: "hé", translation: "И"},
+                {chinese: "太太", pinyin: "tàitai", translation: "Жена"},
+                {chinese: "孩子", pinyin: "háizi", translation: "Ребенок"},
+                {chinese: "多大", pinyin: "duōdà", translation: "Сколько лет"},
+                {chinese: "两", pinyin: "liǎng", translation: "Два"},
+                {chinese: "岁", pinyin: "suì", translation: "Год"},
+                {chinese: "可爱", pinyin: "kě'ài", translation: "Милый"},
+                {chinese: "吧", pinyin: "ba", translation: "Не так ли"},
+                {chinese: "学校", pinyin: "xuéxiào", translation: "Школа"},
+                {chinese: "多少", pinyin: "duōshǎo", translation: "Сколько"},
+                {chinese: "学生", pinyin: "xuéshēng", translation: "Ученик"},
+                {chinese: "想", pinyin: "xiǎng", translation: "Намереваться"},
+                {chinese: "大概", pinyin: "dàgài", translation: "Примерно"},
+                {chinese: "万", pinyin: "wàn", translation: "Десять тысяч"},
+                {chinese: "没有", pinyin: "méiyǒu", translation: "Не иметь"},
+                {chinese: "千", pinyin: "qiān", translation: "Тысяча"},
+                {chinese: "去", pinyin: "qù", translation: "Идти"},
+                {chinese: "为什么", pinyin: "wèishénme", translation: "Почему"},
+                {chinese: "分公司", pinyin: "fēngōngsī", translation: "Филиал компании"},
+                {chinese: "老板", pinyin: "lǎobǎn", translation: "Начальник"},
+                {chinese: "让", pinyin: "ràng", translation: "Велеть"},
+                {chinese: "百", pinyin: "bǎi", translation: "Сотня"},
+                {chinese: "因为", pinyin: "yīnwèi", translation: "Потому"}
+            ],
+            lesson4: [
+                {chinese: "地图", pinyin: "dìtú", translation: "Карта"},
+                {chinese: "张", pinyin: "zhāng", translation: "Сч. Слово бумага"},
+                {chinese: "中文", pinyin: "zhōngwén", translation: "Китайский язык"},
+                {chinese: "俄文", pinyin: "éwén", translation: "Русский язык"},
+                {chinese: "看", pinyin: "kàn", translation: "Смотреть"},
+                {chinese: "一下", pinyin: "yīxià", translation: "Немного"},
+                {chinese: "行", pinyin: "xíng", translation: "Хорошо, ладно, можно"},
+                {chinese: "要", pinyin: "yào", translation: "Хотеть"},
+                {chinese: "给", pinyin: "gěi", translation: "Давать"},
+                {chinese: "干", pinyin: "gàn", translation: "Делать"},
+                {chinese: "是的", pinyin: "shìde", translation: "Да, верно"},
+                {chinese: "玩儿", pinyin: "wánr", translation: "Играть"},
+                {chinese: "知道", pinyin: "zhīdào", translation: "Знать"},
+                {chinese: "比较", pinyin: "bǐjiào", translation: "Сравнительно"},
+                {chinese: "真", pinyin: "zhēn", translation: "Действительно, очень"},
+                {chinese: "有意思", pinyin: "yǒuyìsi", translation: "Интересно"},
+                {chinese: "龙", pinyin: "lóng", translation: "Дракон"},
+                {chinese: "山", pinyin: "shān", translation: "Гора"},
+                {chinese: "词典", pinyin: "cídiǎn", translation: "Словарь"},
+                {chinese: "本", pinyin: "běn", translation: "Сч. Слово книга"},
+                {chinese: "谁", pinyin: "shéi", translation: "Кто"},
+                {chinese: "请问", pinyin: "qǐngwèn", translation: "Позвольте спросить"},
+                {chinese: "对", pinyin: "duì", translation: "Правильно"},
+                {chinese: "非常", pinyin: "fēicháng", translation: "Очень"},
+                {chinese: "有用", pinyin: "yǒuyòng", translation: "Полезный, пригодный"},
+                {chinese: "能", pinyin: "néng", translation: "Мочь"},
+                {chinese: "当然", pinyin: "dāngrán", translation: "Конечно"},
+                {chinese: "书", pinyin: "shū", translation: "Книга"},
+                {chinese: "本子", pinyin: "běnzi", translation: "Тетрадь"},
+                {chinese: "笔", pinyin: "bǐ", translation: "Ручка"},
+                {chinese: "支", pinyin: "zhī", translation: "Сч. Слово для ручки"},
+                {chinese: "教室", pinyin: "jiàoshì", translation: "Класс, аудитория"},
+                {chinese: "上课", pinyin: "shàngkè", translation: "Посещать урок"}
+            ],
+            lesson5: [
+                {chinese: "小姐", pinyin: "xiǎojiě", translation: "Девушка"},
+                {chinese: "会", pinyin: "huì", translation: "Уметь, мочь"},
+                {chinese: "一点儿", pinyin: "yīdiǎnr", translation: "Немного"},
+                {chinese: "先生", pinyin: "xiānsheng", translation: "Господин"},
+                {chinese: "买", pinyin: "mǎi", translation: "Покупать"},
+                {chinese: "件", pinyin: "jiàn", translation: "Сч. Сл. Рубашка"},
+                {chinese: "衬衫", pinyin: "chènshān", translation: "Рубашка"},
+                {chinese: "白", pinyin: "bái", translation: "Белый"},
+                {chinese: "钱", pinyin: "qián", translation: "Деньги"},
+                {chinese: "块（元）", pinyin: "kuài (yuán)", translation: "Юань"},
+                {chinese: "太", pinyin: "tài", translation: "Очень"},
+                {chinese: "贵", pinyin: "guì", translation: "Дорого"},
+                {chinese: "红", pinyin: "hóng", translation: "Красный"},
+                {chinese: "便宜", pinyin: "piányi", translation: "Дешево"},
+                {chinese: "还", pinyin: "hái", translation: "Еще"},
+                {chinese: "条", pinyin: "tiáo", translation: "Сч. Сл. Брюки"},
+                {chinese: "裤子", pinyin: "kùzi", translation: "Брюки"},
+                {chinese: "试", pinyin: "shì", translation: "Примерять"},
+                {chinese: "来", pinyin: "lái", translation: "Приходить"},
+                {chinese: "饭店", pinyin: "fàndiàn", translation: "Ресторан"},
+                {chinese: "最", pinyin: "zuì", translation: "Превосходная степень"},
+                {chinese: "好吃", pinyin: "hǎochī", translation: "Вкусный"},
+                {chinese: "菜", pinyin: "cài", translation: "Блюдо"},
+                {chinese: "糖醋鱼", pinyin: "tángcù yú", translation: "Рыба в кисло-сладком"},
+                {chinese: "酸辣汤", pinyin: "suānlà tāng", translation: "Кисло-острый суп"},
+                {chinese: "牛肉", pinyin: "niúròu", translation: "Говядина"},
+                {chinese: "红烧", pinyin: "hóngshāo", translation: "Тушить в соусе"},
+                {chinese: "米饭", pinyin: "mǐfàn", translation: "Рис"},
+                {chinese: "水饺", pinyin: "shuǐjiǎo", translation: "Пельмени"},
+                {chinese: "瓶", pinyin: "píng", translation: "Бутылка"},
+                {chinese: "啤酒", pinyin: "píjiǔ", translation: "Пиво"},
+                {chinese: "等", pinyin: "děng", translation: "Ждать"},
+                {chinese: "东西", pinyin: "dōngxi", translation: "Вещи"},
+                {chinese: "商店", pinyin: "shāngdiàn", translation: "Магазин"},
+                {chinese: "卖", pinyin: "mài", translation: "Продавать"},
+                {chinese: "衣服", pinyin: "yīfu", translation: "Одежда"}
+            ],
+            lesson6: [
+                {chinese: "明天", pinyin: "míngtiān", translation: "Завтра"},
+                {chinese: "星期", pinyin: "xīngqī", translation: "Неделя"},
+                {chinese: "打算", pinyin: "dǎsuàn", translation: "Собираться"},
+                {chinese: "打工", pinyin: "dǎgōng", translation: "Подрабатывать"},
+                {chinese: "晚上", pinyin: "wǎnshang", translation: "Вечер"},
+                {chinese: "约会", pinyin: "yuēhuì", translation: "Встреча, свидание"},
+                {chinese: "白天", pinyin: "báitiān", translation: "День"},
+                {chinese: "家里", pinyin: "jiālǐ", translation: "Дома"},
+                {chinese: "休息", pinyin: "xiūxi", translation: "Отдыхать"},
+                {chinese: "打球", pinyin: "dǎqiú", translation: "Играть в мяч"},
+                {chinese: "跟。。。一起", pinyin: "gēn... yīqǐ", translation: "Вместе с ..."},
+                {chinese: "电视", pinyin: "diànshì", translation: "Телевизор"},
+                {chinese: "位", pinyin: "wèi", translation: "Сч. Сл. О людях"},
+                {chinese: "事儿", pinyin: "shìr", translation: "Дело"},
+                {chinese: "咖啡", pinyin: "kāfēi", translation: "Кофе"},
+                {chinese: "时候", pinyin: "shíhou", translation: "Время"},
+                {chinese: "今天", pinyin: "jīntiān", translation: "Сегодня"},
+                {chinese: "忙", pinyin: "máng", translation: "Занят"},
+                {chinese: "做", pinyin: "zuò", translation: "Делать"},
+                {chinese: "功课", pinyin: "gōngkè", translation: "Урок, домашнее задание"},
+                {chinese: "对不起", pinyin: "duìbuqǐ", translation: "Извините"},
+                {chinese: "没关系", pinyin: "méiguānxi", translation: "Ничего страшного"},
+                {chinese: "空儿", pinyin: "kòngr", translation: "Свободное время"},
+                {chinese: "点", pinyin: "diǎn", translation: "Час"},
+                {chinese: "半", pinyin: "bàn", translation: "Половина"},
+                {chinese: "见面", pinyin: "jiànmiàn", translation: "Встречаться"},
+                {chinese: "刻", pinyin: "kè", translation: "Четверть"},
+                {chinese: "接", pinyin: "jiē", translation: "Встречать кого-то"},
+                {chinese: "再见", pinyin: "zàijiàn", translation: "До свидания"},
+                {chinese: "现在", pinyin: "xiànzài", translation: "Сейчас"},
+                {chinese: "分", pinyin: "fēn", translation: "Минута"},
+                {chinese: "早上", pinyin: "zǎoshang", translation: "Утро"},
+                {chinese: "上午", pinyin: "shàngwǔ", translation: "Первая половина дня"},
+                {chinese: "下午", pinyin: "xiàwǔ", translation: "Вторая половина дня"}
+            ],
+            lesson7: [
+                {chinese: "放假", pinyin: "fàngjià", translation: "Отпуск"},
+                {chinese: "月", pinyin: "yuè", translation: "Месяц"},
+                {chinese: "下旬", pinyin: "xiàxún", translation: "Третья декада месяца"},
+                {chinese: "以后", pinyin: "yǐhòu", translation: "Потом"},
+                {chinese: "旅行", pinyin: "lǚxíng", translation: "Путешествовать"},
+                {chinese: "中旬", pinyin: "zhōngxún", translation: "Вторая декада месяца"},
+                {chinese: "或者", pinyin: "huòzhě", translation: "Или (утвердительное)"},
+                {chinese: "回来", pinyin: "huílái", translation: "Возвращаться"},
+                {chinese: "号", pinyin: "hào", translation: "Число"},
+                {chinese: "以前", pinyin: "yǐqián", translation: "Раньше"},
+                {chinese: "可是", pinyin: "kěshì", translation: "Но, однако"},
+                {chinese: "有点儿", pinyin: "yǒudiǎnr", translation: "Немного"},
+                {chinese: "担心", pinyin: "dānxīn", translation: "Беспокоиться"},
+                {chinese: "别", pinyin: "bié", translation: "Нет (для ты)"},
+                {chinese: "帮助", pinyin: "bāngzhù", translation: "Помогать"},
+                {chinese: "找", pinyin: "zhǎo", translation: "Искать"},
+                {chinese: "戴", pinyin: "dài", translation: "Надевать аксессуары"},
+                {chinese: "副", pinyin: "fù", translation: "Сч. Сл. Аксессуары"},
+                {chinese: "眼镜", pinyin: "yǎnjìng", translation: "Очки"},
+                {chinese: "每", pinyin: "měi", translation: "Каждый"},
+                {chinese: "瘦", pinyin: "shòu", translation: "Худой"},
+                {chinese: "高", pinyin: "gāo", translation: "Высокий"},
+                {chinese: "头发", pinyin: "tóufa", translation: "Волосы"},
+                {chinese: "长", pinyin: "cháng", translation: "Длинный"},
+                {chinese: "穿", pinyin: "chuān", translation: "Одевать"},
+                {chinese: "牛仔裤", pinyin: "niúzǎikù", translation: "Джинсы"},
+                {chinese: "刚", pinyin: "gāng", translation: "Только что, сейчас"},
+                {chinese: "过", pinyin: "guò", translation: "Через"},
+                {chinese: "一会儿", pinyin: "yīhuǐr", translation: "Некоторое время"},
+                {chinese: "再", pinyin: "zài", translation: "Еще, еще раз"}
+            ],
+            lesson8: [
+                {chinese: "附近", pinyin: "fùjìn", translation: "Рядом"},
+                {chinese: "银行", pinyin: "yínháng", translation: "Банк"},
+                {chinese: "行人", pinyin: "xíngrén", translation: "Пешеход"},
+                {chinese: "离", pinyin: "lí", translation: "От и до"},
+                {chinese: "远", pinyin: "yuǎn", translation: "Далеко"},
+                {chinese: "怎么", pinyin: "zěnme", translation: "Как"},
+                {chinese: "走", pinyin: "zǒu", translation: "Идти"},
+                {chinese: "往", pinyin: "wǎng", translation: "В, на (направление)"},
+                {chinese: "前面", pinyin: "qiánmiàn", translation: "Впереди"},
+                {chinese: "右面", pinyin: "yòumiàn", translation: "Справа"},
+                {chinese: "拐", pinyin: "guǎi", translation: "Поворачивать"},
+                {chinese: "马路", pinyin: "mǎlù", translation: "Улица"},
+                {chinese: "就", pinyin: "jiù", translation: "Вот"},
+                {chinese: "邮局", pinyin: "yóujú", translation: "Почта"},
+                {chinese: "旁边", pinyin: "pángbiān", translation: "Рядом"},
+                {chinese: "不客气", pinyin: "bú kèqì", translation: "Не за что"},
+                {chinese: "市中心", pinyin: "shì zhōngxīn", translation: "Центр города"},
+                {chinese: "告诉", pinyin: "gàosù", translation: "Говорить (что-то новое чего не знал)"},
+                {chinese: "地铁", pinyin: "dìtiě", translation: "Метро"},
+                {chinese: "从", pinyin: "cóng", translation: "От"},
+                {chinese: "到", pinyin: "dào", translation: "До"},
+                {chinese: "门口", pinyin: "ménkǒu", translation: "Вход"},
+                {chinese: "公共汽车", pinyin: "gōnggòng qìchē", translation: "Автобус"},
+                {chinese: "站", pinyin: "zhàn", translation: "Станция, остановка"},
+                {chinese: "然后", pinyin: "ránhòu", translation: "Затем, потом"},
+                {chinese: "换", pinyin: "huàn", translation: "Пересаживаться"},
+                {chinese: "下车", pinyin: "xià chē", translation: "Выходить из автобуса"},
+                {chinese: "骑", pinyin: "qí", translation: "Ехать на"},
+                {chinese: "自行车", pinyin: "zìxíngchē", translation: "Велосипед"},
+                {chinese: "后面", pinyin: "hòumiàn", translation: "Сзади"},
+                {chinese: "左面", pinyin: "zuǒmiàn", translation: "Слева"},
+                {chinese: "上面", pinyin: "shàngmiàn", translation: "Сверху"},
+                {chinese: "下面", pinyin: "xiàmiàn", translation: "Снизу"},
+                {chinese: "里面", pinyin: "lǐmiàn", translation: "Внутри"},
+                {chinese: "外面", pinyin: "wàimiàn", translation: "Снаружи"}
+            ],
+            lesson9: [
+                {chinese: "天气", pinyin: "tiānqì", translation: "Погода"},
+                {chinese: "冷", pinyin: "lěng", translation: "Холодно"},
+                {chinese: "热", pinyin: "rè", translation: "Жарко"},
+                {chinese: "下雨", pinyin: "xiàyǔ", translation: "Идет дождь"},
+                {chinese: "下雪", pinyin: "xiàxuě", translation: "Идет снег"},
+                {chinese: "刮风", pinyin: "guāfēng", translation: "Дует ветер"},
+                {chinese: "阴天", pinyin: "yīntiān", translation: "Пасмурно"},
+                {chinese: "晴天", pinyin: "qíngtiān", translation: "Солнечно"},
+                {chinese: "温度", pinyin: "wēndù", translation: "Температура"},
+                {chinese: "度", pinyin: "dù", translation: "Градус"},
+                {chinese: "零下", pinyin: "língxià", translation: "Минус"},
+                {chinese: "比", pinyin: "bǐ", translation: "Сравнивать"},
+                {chinese: "暖和", pinyin: "nuǎnhuo", translation: "Тепло"},
+                {chinese: "凉快", pinyin: "liángkuai", translation: "Прохладно"},
+                {chinese: "季节", pinyin: "jìjié", translation: "Сезон"},
+                {chinese: "春天", pinyin: "chūntiān", translation: "Весна"},
+                {chinese: "夏天", pinyin: "xiàtiān", translation: "Лето"},
+                {chinese: "秋天", pinyin: "qiūtiān", translation: "Осень"},
+                {chinese: "冬天", pinyin: "dōngtiān", translation: "Зима"},
+                {chinese: "最好", pinyin: "zuì hǎo", translation: "Лучше всего"},
+                {chinese: "滑雪", pinyin: "huáxuě", translation: "Кататься на лыжах"},
+                {chinese: "滑冰", pinyin: "huábīng", translation: "Кататься на коньках"},
+                {chinese: "游泳", pinyin: "yóuyǒng", translation: "Плавать"},
+                {chinese: "散步", pinyin: "sànbù", translation: "Гулять пешком"},
+                {chinese: "常常", pinyin: "chángcháng", translation: "Часто"},
+                {chinese: "有时候", pinyin: "yǒu shíhou", translation: "Иногда"},
+                {chinese: "从来", pinyin: "cónglái", translation: "Никогда"},
+                {chinese: "一直", pinyin: "yīzhí", translation: "Всегда"},
+                {chinese: "预报", pinyin: "yùbào", translation: "Прогноз"},
+                {chinese: "听说", pinyin: "tīngshuō", translation: "Слышать"},
+                {chinese: "可能", pinyin: "kěnéng", translation: "Возможно"},
+                {chinese: "变化", pinyin: "biànhuà", translation: "Изменение"},
+                {chinese: "觉得", pinyin: "juéde", translation: "Думать, считать"},
+                {chinese: "舒服", pinyin: "shūfu", translation: "Комфортно"}
+            ],
+            lesson10: [
+                {chinese: "身体", pinyin: "shēntǐ", translation: "Тело"},
+                {chinese: "舒服", pinyin: "shūfu", translation: "Комфортно"},
+                {chinese: "感冒", pinyin: "gǎnmào", translation: "Простуда"},
+                {chinese: "发烧", pinyin: "fāshāo", translation: "Температура"},
+                {chinese: "咳嗽", pinyin: "késou", translation: "Кашель"},
+                {chinese: "头疼", pinyin: "tóuténg", translation: "Головная боль"},
+                {chinese: "嗓子疼", pinyin: "sǎngzi téng", translation: "Болит горло"},
+                {chinese: "流鼻涕", pinyin: "liú bítì", translation: "Насморк"},
+                {chinese: "药", pinyin: "yào", translation: "Лекарство"},
+                {chinese: "医院", pinyin: "yīyuàn", translation: "Больница"},
+                {chinese: "看病", pinyin: "kànbìng", translation: "Лечиться"},
+                {chinese: "医生", pinyin: "yīshēng", translation: "Врач"},
+                {chinese: "检查", pinyin: "jiǎnchá", translation: "Проверять"},
+                {chinese: "开", pinyin: "kāi", translation: "Выписывать"},
+                {chinese: "休息", pinyin: "xiūxi", translation: "Отдыхать"},
+                {chinese: "多", pinyin: "duō", translation: "Много"},
+                {chinese: "喝水", pinyin: "hē shuǐ", translation: "Пить воду"},
+                {chinese: "睡觉", pinyin: "shuìjiào", translation: "Спать"},
+                {chinese: "应该", pinyin: "yīnggāi", translation: "Должен"},
+                {chinese: "注意", pinyin: "zhùyì", translation: "Обращать внимание"},
+                {chinese: "身体", pinyin: "shēntǐ", translation: "Тело"},
+                {chinese: "健康", pinyin: "jiànkāng", translation: "Здоровье"},
+                {chinese: "重要", pinyin: "zhòngyào", translation: "Важно"},
+                {chinese: "希望", pinyin: "xīwàng", translation: "Надеяться"},
+                {chinese: "快", pinyin: "kuài", translation: "Быстро"},
+                {chinese: "好", pinyin: "hǎo", translation: "Выздороветь"},
+                {chinese: "锻炼", pinyin: "duànliàn", translation: "Заниматься спортом"},
+                {chinese: "运动", pinyin: "yùndòng", translation: "Спорт"},
+                {chinese: "跑步", pinyin: "pǎobù", translation: "Бегать"},
+                {chinese: "打篮球", pinyin: "dǎ lánqiú", translation: "Играть в баскетбол"},
+                {chinese: "踢足球", pinyin: "tī zúqiú", translation: "Играть в футбол"},
+                {chinese: "打网球", pinyin: "dǎ wǎngqiú", translation: "Играть в теннис"},
+                {chinese: "游泳", pinyin: "yóuyǒng", translation: "Плавать"},
+                {chinese: "觉得", pinyin: "juéde", translation: "Чувствовать"}
+            ]
+        };
+
+        let currentLesson = 'lesson1';
+        
+        function showSection(section) {
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.nav-btn[onclick="showSection('${section}')"]`).classList.add('active');
+            
+            if (section === 'cards') {
+                document.getElementById('cards-section').style.display = 'block';
+                document.getElementById('lists-section').style.display = 'none';
+            } else {
+                document.getElementById('cards-section').style.display = 'none';
+                document.getElementById('lists-section').style.display = 'block';
+                renderWordLists();
+            }
+        }
+        
+        function showLesson(lesson) {
+            currentLesson = lesson;
+            document.querySelectorAll('.lesson-btn').forEach(btn => btn.classList.remove('active-lesson'));
+            document.querySelector(`.lesson-btn[onclick="showLesson('${lesson}')"]`).classList.add('active-lesson');
+            renderCards();
+        }
+        
+        function renderCards() {
+            const container = document.getElementById('cards-container');
+            container.innerHTML = '';
+            
+            words[currentLesson].forEach(word => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div class="card-inner">
+                        <div class="card-front">
+                            <div class="chinese">${word.chinese}</div>
+                            <div class="pinyin">${word.pinyin}</div>
+                        </div>
+                        <div class="card-back">
+                            <div class="translation">${word.translation}</div>
+                        </div>
+                    </div>
+                `;
+                card.addEventListener('click', () => {
+                    card.classList.toggle('flipped');
+                });
+                container.appendChild(card);
+            });
+        }
+        
+        function renderWordLists() {
+            const container = document.getElementById('lists-container');
+            container.innerHTML = '';
+            
+            for (const lesson in words) {
+                const lessonDiv = document.createElement('div');
+                lessonDiv.className = 'lesson-list';
+                lessonDiv.innerHTML = `<h3>${lesson.replace('lesson', 'Урок ')}</h3>`;
+                
+                const wordsDiv = document.createElement('div');
+                wordsDiv.className = 'word-list';
+                
+                words[lesson].forEach(word => {
+                    const wordItem = document.createElement('div');
+                    wordItem.className = 'word-item';
+                    wordItem.innerHTML = `
+                        <div class="word-chinese">${word.chinese}</div>
+                        <div class="word-pinyin">${word.pinyin}</div>
+                        <div class="word-translation">${word.translation}</div>
+                    `;
+                    wordsDiv.appendChild(wordItem);
+                });
+                
+                lessonDiv.appendChild(wordsDiv);
+                container.appendChild(lessonDiv);
+            }
+        }
+        
+        function shuffleCards() {
+            words[currentLesson].sort(() => Math.random() - 0.5);
+            renderCards();
+        }
+        
+        // Initialize
+        renderCards();
+    </script>
+</body>
+</html>
